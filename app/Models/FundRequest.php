@@ -9,78 +9,85 @@ class FundRequest extends Model
 {
     use HasFactory;
 
-    /**
-     * Primary key.
-     */
+    protected $table = 'fund_requests';
+
     protected $primaryKey = 'fund_request_id';
 
-    /**
-     * Mass assignable fields.
-     */
     protected $fillable = [
-        'category_id',
+        'organization_id',
+        'tabung_id',
         'user_id',
+        'category_id',
         'title',
         'description',
         'amount_requested',
+        'amount_approved',
         'approval_status',
+        'rejection_reason',
+        'admin_feedback',
         'request_date',
-        'image_approval',
+        'reviewed_by',
+        'reviewed_at',
     ];
 
-    /**
-     * Cast attributes.
-     */
     protected $casts = [
         'amount_requested' => 'decimal:2',
+        'amount_approved' => 'decimal:2',
         'request_date' => 'datetime',
+        'reviewed_at' => 'datetime',
     ];
 
-    /**
-     * Fund request belongs to a category.
-     */
-    public function category()
+    public function organization()
     {
         return $this->belongsTo(
-            Category::class,
-            'category_id',
-            'category_id'
+            Organization::class,
+            'organization_id',
+            'organization_id'
         );
     }
 
-    /**
-     * Fund request belongs to a user.
-     */
-    public function user()
+    public function tabung()
     {
         return $this->belongsTo(
-            User::class,
-            'user_id',
-            'user_id'
+            Tabung::class,
+            'tabung_id',
+            'tabung_id'
         );
     }
 
-    /**
-     * Fund request can have proofs.
-     */
-    public function proofs()
+    public function invoices()
     {
         return $this->hasMany(
-            Proof::class,
+            FundRequestInvoice::class,
             'fund_request_id',
             'fund_request_id'
         );
     }
 
-    /**
-     * Fund request can have central fund allocations.
-     */
-    public function centralFunds()
+    public function evidences()
     {
         return $this->hasMany(
-            CentralFund::class,
-            'request_id',
+            FundRequestEvidence::class,
+            'fund_request_id',
             'fund_request_id'
+        );
+    }
+
+    public function allocation()
+    {
+        return $this->hasOne(
+            FundAllocation::class,
+            'fund_request_id',
+            'fund_request_id'
+        );
+    }
+
+    public function reviewer()
+    {
+        return $this->belongsTo(
+            User::class,
+            'reviewed_by',
+            'user_id'
         );
     }
 }

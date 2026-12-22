@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -10,19 +9,10 @@ use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
-    /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, HasApiTokens;
+    use HasApiTokens, HasFactory, Notifiable;
 
-    /**
-     * Primary key.
-     */
     protected $primaryKey = 'user_id';
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
     protected $fillable = [
         'name',
         'email',
@@ -33,42 +23,41 @@ class User extends Authenticatable
         'status_acc',
     ];
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var list<string>
-     */
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
+            'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'status_acc' => 'boolean',
         ];
     }
 
-    /**
-     * User's fund requests.
-     */
-    public function fundRequests()
+    // Organization profile
+    public function organization()
     {
-        return $this->hasMany(FundRequest::class, 'user_id', 'user_id');
+        return $this->hasOne(Organization::class, 'user_id', 'user_id');
     }
 
-    /**
-     * User's donations.
-     */
-    public function donations()
+    // Donation transactions made by donor
+    public function donationTransactions()
     {
-        return $this->hasMany(Donation::class, 'user_id', 'user_id');
+        return $this->hasMany(DonationTransaction::class, 'user_id', 'user_id');
+    }
+
+    // Fund requests reviewed by admin
+    public function reviewedFundRequests()
+    {
+        return $this->hasMany(FundRequest::class, 'reviewed_by', 'user_id');
+    }
+
+    // Evidence uploaded by user
+    public function uploadedEvidences()
+    {
+        return $this->hasMany(FundRequestEvidence::class, 'uploaded_by', 'user_id');
     }
 }
